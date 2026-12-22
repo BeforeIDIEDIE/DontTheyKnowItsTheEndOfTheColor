@@ -51,27 +51,37 @@ internal class EndOfColor
             {
                 throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
             }
-            (int w, int h, byte cType, byte[] pixels) = DealingWithPNG.ReadPng(inputPath);
+            
             if(ext ==".png")
             {
                 outputPath = args.Length >= 2 ? args[1] : Path.Combine(dir, $"{name}_gray.png");
-                //RGB는 3바이트, RGBA는 4바이트 간격
-                int bpp = cType == 6 ? 4 : 3;
-                for (int i = 0; i < pixels.Length; i += bpp)
+                try
                 {
-                    byte r = pixels[i];
-                    byte g = pixels[i + 1];
-                    byte b = pixels[i + 2];
-                    //a값은 안써도 될듯 -> 흑백도 a값은 필요
-                    byte gray = (byte)Math.Clamp(Math.Round(0.299 * r + 0.587 * g + 0.114 * b), 0, 255);
+                    (int w, int h, byte cType, byte[] pixels) = DealingWithPNG.ReadPng(inputPath);
 
-                    pixels[i] = gray;
-                    pixels[i + 1] = gray;
-                    pixels[i + 2] = gray;
-                    //RGBA일 때 pixels[i + 3](알파 채널)은 그대로 유지
+                    //RGB는 3바이트, RGBA는 4바이트 간격
+                    int bpp = cType == 6 ? 4 : 3;
+                    for (int i = 0; i < pixels.Length; i += bpp)
+                    {
+                        byte r = pixels[i];
+                        byte g = pixels[i + 1];
+                        byte b = pixels[i + 2];
+                        //a값은 안써도 될듯 -> 흑백도 a값은 필요
+                        byte gray = (byte)Math.Clamp(Math.Round(0.299 * r + 0.587 * g + 0.114 * b), 0, 255);
+
+                        pixels[i] = gray;
+                        pixels[i + 1] = gray;
+                        pixels[i + 2] = gray;
+                        //RGBA일 때 pixels[i + 3](알파 채널)은 그대로 유지
+                    }
+
+                    DealingWithPNG.WritePng(outputPath, w, h, cType, pixels);
                 }
-
-                DealingWithPNG.WritePng(outputPath, w, h, cType, pixels);
+                catch (NotSupportedException)//팔레트, 16비트,인터레이스,흑백 PNG만 SkiaSharp으로 우회
+                {
+                    DealingWithJPG.ConvertToGray(inputPath, outputPath);
+                }
+                
                 MessageBox.Show($"완료: {outputPath} ", "흑백 변환", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
