@@ -34,34 +34,29 @@ internal class EndOfColor
 
         string dir = Path.GetDirectoryName(inputPath) ?? "";
         string name = Path.GetFileNameWithoutExtension(inputPath);
+        string asciiPath = Path.Combine(dir, $"{name}_ascii.txt");
         string outputPath;
-
+        int w;
+        int h;
+        byte[] grayStore;
         try
         {
             string ext = Path.GetExtension(inputPath).ToLowerInvariant();
             if (ext == ".jpg" || ext == ".jpeg")
             {
                 outputPath = args.Length >= 2 ? args[1] : Path.Combine(dir, $"{name}_gray.jpg");
-                DealingWithJPG.ConvertToGray(inputPath,outputPath);
-                MessageBox.Show($"완료: {outputPath} ", "흑백 변환", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-
+                (w,h,grayStore) = DealingWithJPG.ConvertToGray(inputPath,outputPath);
             }
-            if (ext != ".png"&&!(ext == ".jpg" || ext == ".jpeg"))
-            {
-                throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
-            }
-            
-            if(ext ==".png")
+            else if(ext == ".png")
             {
                 outputPath = args.Length >= 2 ? args[1] : Path.Combine(dir, $"{name}_gray.png");
                 try
                 {
-                    (int w, int h, byte cType, byte[] pixels) = DealingWithPNG.ReadPng(inputPath);
-
+                    (w,h, byte cType, byte[] pixels) = DealingWithPNG.ReadPng(inputPath);
+                    grayStore = new byte[w * h];
                     //RGB는 3바이트, RGBA는 4바이트 간격
                     int bpp = cType == 6 ? 4 : 3;
-                    for (int i = 0; i < pixels.Length; i += bpp)
+                    for (int i = 0, p = 0; i < pixels.Length; i += bpp, p++)
                     {
                         byte r = pixels[i];
                         byte g = pixels[i + 1];
@@ -73,17 +68,34 @@ internal class EndOfColor
                         pixels[i + 1] = gray;
                         pixels[i + 2] = gray;
                         //RGBA일 때 pixels[i + 3](알파 채널)은 그대로 유지
+
+                        if (bpp == 4)
+                        {
+                            byte a = pixels[i + 3];
+                            grayStore[p] = (byte)((gray * a + 255 * (255 - a)) / 255);
+                        }
+                        else
+                        {
+                            grayStore[p] = gray;
+                        }
+
                     }
 
                     DealingWithPNG.WritePng(outputPath, w, h, cType, pixels);
                 }
                 catch (NotSupportedException)//팔레트, 16비트,인터레이스,흑백 PNG만 SkiaSharp으로 우회
                 {
-                    DealingWithJPG.ConvertToGray(inputPath, outputPath);
+                    (w,h,grayStore) = DealingWithJPG.ConvertToGray(inputPath, outputPath);
                 }
-                
-                MessageBox.Show($"완료: {outputPath} ", "흑백 변환", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            else
+            {
+                throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
+            }
+            string ascii = AsciiConverter.ToAscii(grayStore, w, h, targetCols: 120, darkBg: false);
+            File.WriteAllText(asciiPath, ascii, Encoding.UTF8);
+
+            MessageBox.Show($"완료:\n이미지: {outputPath}\n아스키: {asciiPath}", "흑백 및 아스키 변환", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {

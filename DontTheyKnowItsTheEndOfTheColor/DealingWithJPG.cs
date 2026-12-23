@@ -8,7 +8,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
     public class DealingWithJPG
     {
         //JPG는 직접 디코딩하려면 비트 단위 리더 -> 허프만 테이블 직접 생성,디코딩 -> 지그재그 -> 역양자화 -> 8×8 코사인 역변환(IDCT) -> YCbCr->RGB 단위를 거침, 즉 픽셀하나하나 접근이 어려움-> 거의 그냥 토이 프로젝트 
-        public static void ConvertToGray(string inputPath, string outputPath)
+        public static (int w, int h, byte[] gray) ConvertToGray(string inputPath, string outputPath)
         {
             using SKBitmap src = SKBitmap.Decode(inputPath)?? throw new InvalidDataException("이미지를 읽지 못했습니다.");
 
@@ -39,11 +39,31 @@ namespace DontTheyKnowItsTheEndOfTheColor
                 }
                 canvas.DrawBitmap(src, 0, 0, paint);
             }
+            //아스키 아트용 명암
+            byte[] gray = new byte[w * h];
+            ReadOnlySpan<byte> span = dst.GetPixelSpan();
+            int rowBytes = dst.RowBytes;
+            bool isPremul = dst.AlphaType == SKAlphaType.Premul;
+            for (int y = 0; y < h; y++)
+            {
+                int srcRow = y * rowBytes;
+                int dstRow = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    int si = srcRow + x * 4;
+                    byte v = span[si];//행렬 변환 후 R=G=B=gray
+                    byte a = span[si + 3];//알파 채널
+                    gray[dstRow + x] = isPremul? (byte)Math.Clamp(v + (255 - a), 0, 255): v;
+                }
+            }
+
 
             using SKImage img = SKImage.FromBitmap(dst);
             using SKData data = img.Encode(fmt, 90)?? throw new InvalidOperationException("이미지 인코딩에 실패했습니다.");//90은 품잘
             using FileStream fs = File.Create(outputPath);
             data.SaveTo(fs);
+
+            return (w, h, gray);
         }
     }
 }
