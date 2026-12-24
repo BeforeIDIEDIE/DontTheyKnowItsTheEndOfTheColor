@@ -92,7 +92,7 @@ internal class EndOfColor
             {
                 throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
             }
-            string ascii = AsciiConverter.ToAscii(grayStore, w, h, targetCols: 120, darkBg: false);
+            string ascii = Converter.ToAscii(grayStore, w, h, targetCols: 120, darkBg: false);
             File.WriteAllText(asciiPath, ascii, Encoding.UTF8);
 
             MessageBox.Show($"완료:\n이미지: {outputPath}\n아스키: {asciiPath}", "흑백 및 아스키 변환", MessageBoxButtons.OK, MessageBoxIcon.Information);

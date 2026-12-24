@@ -4,16 +4,23 @@ using System.Text;
 
 namespace DontTheyKnowItsTheEndOfTheColor
 {
-    internal class AsciiConverter
+    internal class Converter
     {
-        private const string LightRamp = "@&%#o*+=-;:,. ";//밝게
-        private const string DarkRamp = " .,:;-=+*o#%&@";//어둡게
+        private const string aLightRamp = "@&%#o*+=-;:,. ";//밝게
+        private const string aDarkRamp = " .,:;-=+*o#%&@";//어둡게
+
+        //종횡비는 1.0으로
+        private const string kLightRamp = "뷁흙빽국북ㅁㅂㄷㅇㄱㄴㅡ\u3000";
+        private const string kDarkRamp = "\u3000ㅡㄴㄱㅇㄷㅂㅁ북국빽흙뷁";
+        //종횡비는 2.0
+        private const string eDarkRamp= "MWBmhaonxvtrcli ";
+        private const string eLightRamp = " ilcrtvxnoahmBWM";
 
         //감마 - 양끝을 고정하고 중간톤만 휘기
         //대비 - 중간을 고정하고 양끝으로 벌리기
         public static string ToAscii(byte[] gray, int w, int h, int targetCols = 480, bool darkBg = true, double contrast = 1.3,double gamma = 1.15)
         {
-            string chars = darkBg ? DarkRamp : LightRamp;
+            string chars = darkBg ? aDarkRamp : aLightRamp;
 
             //원본 가로가 목표 글자 수보다 작으면 확대하지 않음
             int cols = Math.Min(targetCols, w);
