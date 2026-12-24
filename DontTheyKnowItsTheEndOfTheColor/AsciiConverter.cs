@@ -49,7 +49,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
                     double norm = avg / 255.0;
                     norm = Math.Clamp((norm - 0.5) * contrast + 0.5, 0.0, 1.0);
                     norm = Math.Pow(norm, gamma);
-                    int idx = (int)Math.Round(avg / 255.0 * (chars.Length - 1));
+                    int idx = (int)Math.Round(norm * (chars.Length - 1));
                     sb.Append(chars[idx]);
                 }
 
