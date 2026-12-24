@@ -92,10 +92,16 @@ internal class EndOfColor
             {
                 throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
             }
-            string ascii = Converter.ToAscii(grayStore, w, h, targetCols: 120, darkBg: false);
-            File.WriteAllText(asciiPath, ascii, Encoding.UTF8);
-
-            MessageBox.Show($"완료:\n이미지: {outputPath}\n아스키: {asciiPath}", "흑백 및 아스키 변환", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            string[] suffixes = { "ascii", "hangul", "eng" };
+            var savedPaths = new StringBuilder();
+            foreach (var mode in Converter.Modes)
+            {
+                string textPath = Path.Combine(dir, $"{name}_{mode.suffix}.txt");
+                string ascii = Converter.ToChar(grayStore, w, h, mode, targetCols: 120, darkBg: false);
+                File.WriteAllText(textPath, ascii, Encoding.UTF8);
+                savedPaths.AppendLine(textPath);
+            }
+            MessageBox.Show($"완료:\n이미지: {outputPath}\n{savedPaths}","흑백 및 아스키,한,영 변환",MessageBoxButtons.OK,MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {

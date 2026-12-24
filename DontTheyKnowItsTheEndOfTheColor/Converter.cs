@@ -6,26 +6,23 @@ namespace DontTheyKnowItsTheEndOfTheColor
 {
     internal class Converter
     {
-        private const string aLightRamp = "@&%#o*+=-;:,. ";//밝게
-        private const string aDarkRamp = " .,:;-=+*o#%&@";//어둡게
-
-        //종횡비는 1.0으로
-        private const string kLightRamp = "뷁흙빽국북ㅁㅂㄷㅇㄱㄴㅡ\u3000";
-        private const string kDarkRamp = "\u3000ㅡㄴㄱㅇㄷㅂㅁ북국빽흙뷁";
-        //종횡비는 2.0
-        private const string eDarkRamp= "MWBmhaonxvtrcli ";
-        private const string eLightRamp = " ilcrtvxnoahmBWM";
-
+        public sealed record CType(string suffix, string light, string dark, double ratio);
+        public static readonly CType[] Modes =
+    [
+        new("ascii", "@&%#o*+=-;:,. ", " .,:;-=+*o#%&@", 2.0),
+        new("hangul", "뷁흙빽국북ㅁㅂㄷㅇㄱㄴㅡ\u3000", "\u3000ㅡㄴㄱㅇㄷㅂㅁ북국빽흙뷁", 1.0),
+        new("eng", "MWBmhaonxvtrcli ", " ilcrtvxnoahmBWM", 2.0),
+    ];
         //감마 - 양끝을 고정하고 중간톤만 휘기
         //대비 - 중간을 고정하고 양끝으로 벌리기
-        public static string ToAscii(byte[] gray, int w, int h, int targetCols = 480, bool darkBg = true, double contrast = 1.3,double gamma = 1.15)
+        public static string ToChar(byte[] gray, int w, int h, CType mode, int targetCols = 480, bool darkBg = true, double contrast = 1.3,double gamma = 1.15)
         {
-            string chars = darkBg ? aDarkRamp : aLightRamp;
+            string chars = darkBg ? mode.dark : mode.light;
 
             //원본 가로가 목표 글자 수보다 작으면 확대하지 않음
             int cols = Math.Min(targetCols, w);
             double blockW = (double)w / cols;
-            double blockH = blockW * 2.0;//종횡비 보정
+            double blockH = blockW * mode.ratio;//종횡비 보정
             int rows = Math.Max(1, (int)(h / blockH));
 
             var sb = new StringBuilder(rows * (cols + Environment.NewLine.Length));
