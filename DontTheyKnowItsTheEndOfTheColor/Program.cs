@@ -94,10 +94,10 @@ internal class EndOfColor
             }
             string[] suffixes = { "ascii", "hangul", "eng" };
             var savedPaths = new StringBuilder();
-            foreach (var mode in Converter.Modes)
+            foreach (var mode in ConvertToLanguage.Modes)
             {
                 string textPath = Path.Combine(dir, $"{name}_{mode.suffix}.txt");
-                string ascii = Converter.ToChar(grayStore, w, h, mode, targetCols: 120, darkBg: false);
+                string ascii = ConvertToLanguage.ToChar(grayStore, w, h, mode, targetCols: 120, darkBg: false);
                 File.WriteAllText(textPath, ascii, Encoding.UTF8);
                 savedPaths.AppendLine(textPath);
             }

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DontTheyKnowItsTheEndOfTheColor
 {
-    internal class Converter
+    internal class ConvertToLanguage
     {
         public sealed record CType(string suffix, string light, string dark, double ratio);
         public static readonly CType[] Modes =
@@ -12,6 +12,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
         new("ascii", "@&%#o*+=-;:,. ", " .,:;-=+*o#%&@", 2.0),
         new("hangul", "뷁흙빽국북ㅁㅂㄷㅇㄱㄴㅡ\u3000", "\u3000ㅡㄴㄱㅇㄷㅂㅁ북국빽흙뷁", 1.0),
         new("eng", "MWBmhaonxvtrcli ", " ilcrtvxnoahmBWM", 2.0),
+        new("block", "█▓▒░ ", " ░▒▓█", 2.0),
     ];
         //감마 - 양끝을 고정하고 중간톤만 휘기
         //대비 - 중간을 고정하고 양끝으로 벌리기
