@@ -6,9 +6,12 @@ namespace DontTheyKnowItsTheEndOfTheColor
 {
     internal class AsciiConverter
     {
-        private const string LightRamp = "@%#*+=-:. ";//밝게
-        private const string DarkRamp = " .:-=+*#%@";//어둡게
-        public static string ToAscii(byte[] gray, int w, int h, int targetCols = 240, bool darkBg = true)
+        private const string LightRamp = "@&%#o*+=-;:,. ";//밝게
+        private const string DarkRamp = " .,:;-=+*o#%&@";//어둡게
+
+        //감마 - 양끝을 고정하고 중간톤만 휘기
+        //대비 - 중간을 고정하고 양끝으로 벌리기
+        public static string ToAscii(byte[] gray, int w, int h, int targetCols = 480, bool darkBg = true, double contrast = 1.3,double gamma = 1.15)
         {
             string chars = darkBg ? DarkRamp : LightRamp;
 
@@ -43,6 +46,9 @@ namespace DontTheyKnowItsTheEndOfTheColor
                     }
 
                     int avg = cnt > 0 ? (int)(sum / cnt) : 255;
+                    double norm = avg / 255.0;
+                    norm = Math.Clamp((norm - 0.5) * contrast + 0.5, 0.0, 1.0);
+                    norm = Math.Pow(norm, gamma);
                     int idx = (int)Math.Round(avg / 255.0 * (chars.Length - 1));
                     sb.Append(chars[idx]);
                 }
