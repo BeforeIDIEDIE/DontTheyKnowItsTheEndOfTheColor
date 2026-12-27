@@ -126,6 +126,115 @@ namespace DontTheyKnowItsTheEndOfTheColor
             }
         }
 
+        public static void SaveAsSpiralPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float ringGap = 10f, bool darkBg = true, double contrast = 1.3, double gamma = 1.15)
+        {
+            Validate(gray, w, h);
+
+            maxSize = Math.Max(16, maxSize);
+            ringGap = Math.Max(2f, ringGap);
+            float scale = (float)maxSize / Math.Max(w, h);
+            int outW = Math.Max(1, (int)Math.Round(w * scale));
+            int outH = Math.Max(1, (int)Math.Round(h * scale));
+
+            float cx = outW * 0.5f;//캔버스내 x
+            float cy = outH * 0.5f;// //y
+            float maxR = MathF.Sqrt(cx * cx + cy * cy);//중심 ~ 모서리최대반지름
+
+            double b = ringGap / (2.0 * Math.PI);//1바퀴당 반지름 증가량
+            double ds = Math.Max(1.5, ringGap * 0.25);//선분의 일정호 길이 간격
+            double sampleHalf = Math.Max(1.0, (ringGap * 0.4) / scale);//원본 좌표기준 샘플반경
+
+            float minStroke = 0.4f;
+            float maxStroke = ringGap * 0.92f;//인접 바퀴끼리 완전히 붙지 않도록 여유 확보
+
+            SKColor bgColor = darkBg ? new SKColor(15, 15, 15) : SKColors.White;
+            SKColor fgColor = darkBg ? new SKColor(242, 242, 242) : new SKColor(18, 18, 18);//그려지는 나선의 색
+
+            using var bmp = new SKBitmap(outW, outH, SKColorType.Rgba8888, SKAlphaType.Opaque);
+            using (var canvas = new SKCanvas(bmp))
+            using (var paint = new SKPaint 
+            { 
+                Color = fgColor, 
+                IsAntialias = true, 
+                Style = SKPaintStyle.Stroke, 
+                StrokeCap = SKStrokeCap.Round 
+            })
+            {
+                canvas.Clear(bgColor);
+
+                double theta = 0.0;
+                bool hasPrev = false;
+                bool prevIn = false;
+                float prevX = 0f;
+                float prevY = 0f;
+
+                while (true)
+                {
+                    double r = b * theta;
+                    if (r > maxR)
+                    {
+                        break;
+                    }
+
+                    float px = cx + (float)(r * Math.Cos(theta));//나선내 x좌표
+                    float py = cy + (float)(r * Math.Sin(theta));//나선내 y좌표ㅌ
+                    bool curIn = px >= -ringGap && px <= outW + ringGap && py >= -ringGap && py <= outH + ringGap;
+
+                    if (hasPrev && (prevIn || curIn))
+                    {
+                        double sx = (double)px / outW * (w - 1);//원본의 x
+                        double sy = (double)py / outH * (h - 1);// //y
+                        float norm = SampleAvg(gray, w, h, sx, sy, sampleHalf, sampleHalf);
+                        norm = AdjustTone(norm, contrast, gamma);
+
+                        //어두운 배경은 밝은곳을 굵게,흰배경은 어두운 곳을 굵게
+                        float intensity = darkBg ? norm : (1f - norm);
+                        float strokeW = minStroke + intensity * (maxStroke - minStroke);
+
+                        if (strokeW > 0.08f)
+                        {
+                            paint.StrokeWidth = strokeW;
+                            canvas.DrawLine(prevX, prevY, px, py, paint);
+                        }
+                    }
+
+                    prevX = px;
+                    prevY = py;
+                    prevIn = curIn;
+                    hasPrev = true;
+
+                    //호길이ds 를 일정하게 유지
+                    double dTheta = ds / Math.Sqrt(r * r + b * b);
+                    theta += Math.Min(dTheta, 0.25);
+                }
+            }
+
+            SavePng(bmp, outPath);
+        }
+
+        //임의좌표 주변 평균 샘플링
+        private static float SampleAvg(byte[] gray, int w, int h, double cx, double cy, double halfW, double halfH)
+        {
+            int x0 = Math.Clamp((int)Math.Floor(cx - halfW), 0, w - 1);
+            int x1 = Math.Clamp((int)Math.Ceiling(cx + halfW), x0 + 1, w);
+            int y0 = Math.Clamp((int)Math.Floor(cy - halfH), 0, h - 1);
+            int y1 = Math.Clamp((int)Math.Ceiling(cy + halfH), y0 + 1, h);
+
+            long sum = 0;
+            int cnt = 0;
+            for (int y = y0; y < y1; y++)
+            {
+                int rOff = y * w;
+                for (int x = x0; x < x1; x++)
+                {
+                    sum += gray[rOff + x];
+                    cnt++;
+                }
+            }
+
+            return cnt > 0 ? (float)(sum / (255.0 * cnt)) : 0f;
+        }
+
         private static float AdjustTone(float norm, double contrast, double gamma)//청크별 명암 계산
         {
             double v = Math.Clamp((norm - 0.5) * contrast + 0.5, 0.0, 1.0);

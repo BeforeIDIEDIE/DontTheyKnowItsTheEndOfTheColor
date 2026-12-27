@@ -60,6 +60,10 @@ internal class EndOfColor
                 //레트로 실사체 - > 디더링(제한된 색으로 중간 색조나 그라데이션을 표현하려고 의도적으로 점 패턴이나 오차를 섞는 기법)
                 ("dither_fs", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: false)),//잔차보정수행-플로이드스타인버그
                 ("dither_bayer", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: true)),//잔차보정 미수행 - 베이어
+                
+                
+                //spiral
+                ("spiral", path => ConvertUsingSkiasharp.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 10f)),
             };
 
             foreach (var job in imageJobs)
