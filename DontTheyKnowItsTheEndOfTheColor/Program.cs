@@ -53,8 +53,13 @@ internal class EndOfColor
             //SkiaSharp를 이용한 이미지 변환 작업 - png파일임
             (string suffix, Action<string> save)[] imageJobs =
             {
+                //주사위 표현
                 ("dice_dark", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 24, darkDie: true)),
                 ("dice_light", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 24, darkDie: false)),
+                
+                //레트로 실사체 - > 디더링(제한된 색으로 중간 색조나 그라데이션을 표현하려고 의도적으로 점 패턴이나 오차를 섞는 기법)
+                ("dither_fs", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: false)),//잔차보정수행-플로이드스타인버그
+                ("dither_bayer", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: true)),//잔차보정 미수행 - 베이어
             };
 
             foreach (var job in imageJobs)
