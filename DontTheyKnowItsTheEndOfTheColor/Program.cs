@@ -1,8 +1,9 @@
-﻿using System.Buffers.Binary;
+﻿using DontTheyKnowItsTheEndOfTheColor;
+using System.Buffers.Binary;
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 using System.Windows.Forms;
-using DontTheyKnowItsTheEndOfTheColor;
 
 internal class EndOfColor
 {
@@ -11,107 +12,134 @@ internal class EndOfColor
     {
         //최상위 문에 적은 실행 코드가 그대로 여기로 들어감
         Application.EnableVisualStyles();
-
-        string inputPath;
-        if (args.Length >= 1)
+        
+        string? inputPath = ResolveInputPath(args);
+        if (inputPath == null)
         {
-            //exe에 파일을 끌어다 놓거나 인수로 넘긴 경우
-            inputPath = args[0];
-        }
-        else
-        {
-            //파일 선택 팝업 표시
-            using var dlg = new OpenFileDialog();
-            dlg.Title = "이미지 선택";
-            dlg.Filter = "이미지 파일 (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";// |부분 이후로 파일이 .png,jpg,jpeg인 것만 검출함
-
-            if (dlg.ShowDialog() != DialogResult.OK)
-            {
-                return;
-            }
-            inputPath = dlg.FileName;
+            return;
         }
 
-        string dir = Path.GetDirectoryName(inputPath) ?? "";
-        string name = Path.GetFileNameWithoutExtension(inputPath);
-        string asciiPath = Path.Combine(dir, $"{name}_ascii.txt");
-        string outputPath;
-        int w;
-        int h;
-        byte[] grayStore;
         try
         {
+            if (!File.Exists(inputPath))
+            {
+                throw new FileNotFoundException($"파일을 찾을 수 없습니다: {inputPath}");
+            }
+
+            inputPath = Path.GetFullPath(inputPath);
+            string dir = Path.GetDirectoryName(inputPath) ?? "";
+            string name = Path.GetFileNameWithoutExtension(inputPath);
             string ext = Path.GetExtension(inputPath).ToLowerInvariant();
-            if (ext == ".jpg" || ext == ".jpeg")
-            {
-                outputPath = args.Length >= 2 ? args[1] : Path.Combine(dir, $"{name}_gray.jpg");
-                (w,h,grayStore) = DealingWithJPG.ConvertToGray(inputPath,outputPath);
-            }
-            else if(ext == ".png")
-            {
-                outputPath = args.Length >= 2 ? args[1] : Path.Combine(dir, $"{name}_gray.png");
-                try
-                {
-                    (w,h, byte cType, byte[] pixels) = DealingWithPNG.ReadPng(inputPath);
-                    grayStore = new byte[w * h];
-                    //RGB는 3바이트, RGBA는 4바이트 간격
-                    int bpp = cType == 6 ? 4 : 3;
-                    for (int i = 0, p = 0; i < pixels.Length; i += bpp, p++)
-                    {
-                        byte r = pixels[i];
-                        byte g = pixels[i + 1];
-                        byte b = pixels[i + 2];
-                        //a값은 안써도 될듯 -> 흑백도 a값은 필요
-                        byte gray = (byte)Math.Clamp(Math.Round(0.299 * r + 0.587 * g + 0.114 * b), 0, 255);
 
-                        pixels[i] = gray;
-                        pixels[i + 1] = gray;
-                        pixels[i + 2] = gray;
-                        //RGBA일 때 pixels[i + 3](알파 채널)은 그대로 유지
+            //전용 출력 폴더 사용
+            string outDir = Path.Combine(dir, $"{name}_out");
+            Directory.CreateDirectory(outDir);
 
-                        if (bpp == 4)
-                        {
-                            byte a = pixels[i + 3];
-                            grayStore[p] = (byte)((gray * a + 255 * (255 - a)) / 255);
-                        }
-                        else
-                        {
-                            grayStore[p] = gray;
-                        }
+            bool darkBg = false;//다크모드 메모장 기준으로 보려면 true로 변경
+            string grayPath = Path.Combine(outDir, $"{name}_gray{(ext == ".png" ? ".png" : ".jpg")}");
+            (int w, int h, byte[] grayStore) = LoadAsGray(inputPath, grayPath, ext, bgGray: darkBg ? (byte)0 : (byte)255);
 
-                    }
+            int savedCount = 1;//흑백 이미지 포함
 
-                    DealingWithPNG.WritePng(outputPath, w, h, cType, pixels);
-                }
-                catch (NotSupportedException)//팔레트, 16비트,인터레이스,흑백 PNG만 SkiaSharp으로 우회
-                {
-                    (w,h,grayStore) = DealingWithJPG.ConvertToGray(inputPath, outputPath);
-                }
-            }
-            else
-            {
-                throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
-            }
-            string[] suffixes = { "ascii", "hangul", "eng" };
-            var savedPaths = new StringBuilder();
-            string dicePathLight = Path.Combine(dir, $"{name}_dice_light.png");
-            string dicePathDark = Path.Combine(dir, $"{name}_dice_dark.png");
-            ConvertToD6.SaveAsDicePng(grayStore, w, h, dicePathDark, targetCols: 80, dieSize: 24, darkDie: true);
-            ConvertToD6.SaveAsDicePng(grayStore, w, h, dicePathLight, targetCols: 80, dieSize: 24, darkDie:false);
-            savedPaths.AppendLine(dicePathDark);
-            savedPaths.AppendLine(dicePathLight);
+            //텍스트 변환 작업 - txt파일
             foreach (var mode in ConvertToLanguage.Modes)
             {
-                string textPath = Path.Combine(dir, $"{name}_{mode.suffix}.txt");
-                string ascii = ConvertToLanguage.ToChar(grayStore, w, h, mode, targetCols: 120, darkBg: false);
-                File.WriteAllText(textPath, ascii, Encoding.UTF8);
-                savedPaths.AppendLine(textPath);
+                string textPath = Path.Combine(outDir, $"{name}_{mode.suffix}.txt");
+                string text = ConvertToLanguage.ToChar(grayStore, w, h, mode, targetCols: 120, darkBg: darkBg);
+                File.WriteAllText(textPath, text, Encoding.UTF8);
+                savedCount++;
             }
-            MessageBox.Show($"완료:\n이미지: {outputPath}\n{savedPaths}","흑백 및 아스키,한,영 변환",MessageBoxButtons.OK,MessageBoxIcon.Information);
+
+            //SkiaSharp를 이용한 이미지 변환 작업 - png파일임
+            (string suffix, Action<string> save)[] imageJobs =
+            {
+                ("dice_dark", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 24, darkDie: true)),
+                ("dice_light", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 24, darkDie: false)),
+            };
+
+            foreach (var job in imageJobs)
+            {
+                string imgPath = Path.Combine(outDir, $"{name}_{job.suffix}.png");
+                job.save(imgPath);
+                savedCount++;
+            }
+
+            DialogResult openRes = MessageBox.Show( $"완료 (총 {savedCount}개 파일 저장)\n 폴더: {outDir}\n\n출력 폴더를 열기?",
+                "이미지 변환 완료",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information);
+
+            if (openRes == DialogResult.Yes)
+            {
+                Process.Start("explorer.exe", $"\"{outDir}\"");
+            }
         }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
+    private static string? ResolveInputPath(string[] args)
+    {
+        if (args.Length >= 1)
+        {
+            return args[0];
+        }
+
+        using var dlg = new OpenFileDialog();
+        dlg.Title = "이미지 선택";
+        dlg.Filter = "*.png;*.jpg;*.jpeg|*.png;*.jpg;*.jpeg";
+
+        return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : null;
+    }
+    private static (int w, int h, byte[] grayStore) LoadAsGray(string inputPath, string outputPath, string ext, byte bgGray)
+    {
+        if (ext == ".jpg" || ext == ".jpeg")
+        {
+            return DealingWithJPG.ConvertToGray(inputPath, outputPath);
+        }
+
+        if (ext == ".png")
+        {
+            try
+            {
+                (int w, int h, byte cType, byte[] pixels) = DealingWithPNG.ReadPng(inputPath);
+                byte[] grayStore = new byte[w * h];
+                //RGB는 3바이트, RGBA는 4바이트 간격
+                int bpp = cType == 6 ? 4 : 3;
+
+                for (int i = 0, p = 0; i < pixels.Length; i += bpp, p++)
+                {
+                    byte r = pixels[i];
+                    byte g = pixels[i + 1];
+                    byte b = pixels[i + 2];
+                    byte gray = (byte)Math.Clamp(Math.Round(0.299 * r + 0.587 * g + 0.114 * b), 0, 255);
+                    //흑백도  a값은 필요함
+                    pixels[i] = gray;
+                    pixels[i + 1] = gray;
+                    pixels[i + 2] = gray;
+
+                    if (bpp == 4)//RGBA일 때 pixels[i + 3](알파 채널)은 그대로 유지
+                    {
+                        byte a = pixels[i + 3];
+                        grayStore[p] = (byte)((gray * a + bgGray * (255 - a) + 127) / 255);
+                    }
+                    else
+                    {
+                        grayStore[p] = gray;
+                    }
+                }
+
+                DealingWithPNG.WritePng(outputPath, w, h, cType, pixels);
+                return (w, h, grayStore);
+            }
+            catch (NotSupportedException)//팔레트, 16비트, 인터레이스, 흑백 PNG만 SkiaSharp으로 우회
+            {
+                return DealingWithJPG.ConvertToGray(inputPath, outputPath);
+            }
+        }
+
+        throw new NotSupportedException($"지원하지 않는 확장자입니다: {ext}");
+    }
 }
+    

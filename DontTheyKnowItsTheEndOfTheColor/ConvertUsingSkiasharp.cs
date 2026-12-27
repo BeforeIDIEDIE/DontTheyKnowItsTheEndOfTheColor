@@ -5,7 +5,7 @@ using System.Text;
 
 namespace DontTheyKnowItsTheEndOfTheColor
 {
-    internal class ConvertToD6
+    internal class ConvertUsingSkiasharp
     {
         public static void SaveAsDicePng(byte[] gray,int w,int h,string outputPath,int targetCols = 80,int dieSize = 24,bool darkDie = true,bool useDither = true,double contrast = 1.25,double gamma = 1.0)
         {
@@ -103,7 +103,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
                             }
                         }
 
-                        //검정 주사위(흰 점)는 6이 가장 밝고, 흰 주사위(검은 점)는 6이 가장 어두움
+                        //검정 주사위는 6이 가장 밝고, 흰 주사위는 6이 가장 어두움
                         int pips = darkDie ? (level + 1) : (6 - level);
 
                         float x = padding + c * (dieSize + gap);
