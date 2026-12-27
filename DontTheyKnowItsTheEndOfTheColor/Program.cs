@@ -94,6 +94,12 @@ internal class EndOfColor
             }
             string[] suffixes = { "ascii", "hangul", "eng" };
             var savedPaths = new StringBuilder();
+            string dicePathLight = Path.Combine(dir, $"{name}_dice_light.png");
+            string dicePathDark = Path.Combine(dir, $"{name}_dice_dark.png");
+            ConvertToD6.SaveAsDicePng(grayStore, w, h, dicePathDark, targetCols: 80, dieSize: 24, darkDie: true);
+            ConvertToD6.SaveAsDicePng(grayStore, w, h, dicePathLight, targetCols: 80, dieSize: 24, darkDie:false);
+            savedPaths.AppendLine(dicePathDark);
+            savedPaths.AppendLine(dicePathLight);
             foreach (var mode in ConvertToLanguage.Modes)
             {
                 string textPath = Path.Combine(dir, $"{name}_{mode.suffix}.txt");
