@@ -62,8 +62,12 @@ internal class EndOfColor
                 ("dither_bayer", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: true)),//잔차보정 미수행 - 베이어
                 
                 
-                //spiral
+                //spiral - > dark가 light대비 선명하므로 디폴트
                 ("spiral", path => ConvertUsingSkiasharp.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 10f)),
+                
+                //사진 테두리에 선을 그어 해당 선의 빈도로 나타내는 방법 
+                ("string_light", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: false)),
+                ("string_dark", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: true)),
             };
 
             foreach (var job in imageJobs)
