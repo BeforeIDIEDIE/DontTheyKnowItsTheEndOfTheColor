@@ -63,7 +63,7 @@ internal class EndOfColor
                 
                 
                 //spiral - > dark가 light대비 선명하므로 디폴트
-                ("spiral", path => ConvertUsingSkiasharp.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 10f)),
+                ("spiral", path => ConvertUsingSkiasharp.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 6.5f, contrast: 1.1, gamma: 0.92)),
                 
                 //사진 테두리에 선을 그어 해당 선의 빈도로 나타내는 방법 
                 ("string_light", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: false)),
