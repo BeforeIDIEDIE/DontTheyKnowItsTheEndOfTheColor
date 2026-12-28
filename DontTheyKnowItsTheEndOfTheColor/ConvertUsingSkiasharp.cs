@@ -258,7 +258,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
             data.SaveTo(fs);
         }
 
-        public static void SaveAsDicePng(byte[] gray, int w, int h, string outputPath, int targetCols = 80, int dieSize = 24, bool darkDie = true, bool useDither = true, double contrast = 1.25, double gamma = 1.0)
+        public static void SaveAsDicePng(byte[] gray, int w, int h, string outputPath, int targetCols = 80, int dieSize = 24, bool darkDie = true, bool useDither = true, double contrast = 1.65, double gamma = 1.0)
         {
             Validate(gray, w, h);
             dieSize = Math.Max(4, dieSize);//너무 작은타일 크기방지
@@ -267,16 +267,16 @@ namespace DontTheyKnowItsTheEndOfTheColor
             (float[] grid, int cols, int rows) = BuildGrid(gray, w, h, targetCols, contrast, gamma);
 
             int gap = Math.Max(1, dieSize / 20);
-            int padding = dieSize / 2;
-            float cornerRadius = dieSize * 0.16f;
+            int padding = dieSize / 4;
+            float cornerRadius = dieSize * 0.10f;
 
             int imgW = cols * dieSize + (cols - 1) * gap + padding * 2;
             int imgH = rows * dieSize + (rows - 1) * gap + padding * 2;
 
             //배경왜곡방지를 위해 주사위톤과 맞춤
-            SKColor bgColor = darkDie ? new SKColor(8, 8, 8) : new SKColor(210, 210, 210);
-            SKColor dieColor = darkDie ? new SKColor(28, 28, 28) : new SKColor(248, 248, 248);
-            SKColor pipColor = darkDie ? new SKColor(242, 242, 242) : new SKColor(20, 20, 20);
+            SKColor bgColor = darkDie ? new SKColor(8, 8, 8) : new SKColor(235, 235, 235);
+            SKColor dieColor = darkDie ? new SKColor(16, 16, 16) : new SKColor(248, 248, 248);
+            SKColor pipColor = darkDie ? new SKColor(255, 255, 255) : new SKColor(0, 0, 0);
 
             using var bitmap = new SKBitmap(imgW, imgH, SKColorType.Rgba8888, SKAlphaType.Opaque);
             using (var canvas = new SKCanvas(bitmap))

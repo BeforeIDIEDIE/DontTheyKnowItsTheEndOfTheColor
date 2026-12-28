@@ -54,8 +54,8 @@ internal class EndOfColor
             (string suffix, Action<string> save)[] imageJobs =
             {
                 //주사위 표현
-                ("dice_dark", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 24, darkDie: true)),
-                ("dice_light", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 24, darkDie: false)),
+                ("dice_dark", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 32, darkDie: true, contrast: 2.2, gamma: 0.75)),
+                ("dice_light", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 32, darkDie: false, contrast: 2.2, gamma: 1.35)),
                 
                 //레트로 실사체 - > 디더링(제한된 색으로 중간 색조나 그라데이션을 표현하려고 의도적으로 점 패턴이나 오차를 섞는 기법)
                 ("dither_fs", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: false)),//잔차보정수행-플로이드스타인버그
@@ -73,8 +73,8 @@ internal class EndOfColor
                 ("halftone_dark", path => ConvertUsingSkiasharp.SaveAsHalftonePng(grayStore, w, h, path, maxSize: 1200, dotSpacing: 10f, angleDeg: 45f, darkBg: true)),
                 
                 //크로스 해칭 - > 빗금으로 표현
-                ("hatch_light", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 7f, darkBg: false)),
-                ("hatch_dark", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 7f, darkBg: true)),
+                ("hatch_light", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 4.5f, darkBg: false)),
+                ("hatch_dark", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 4.5f, darkBg: true)),
                 //소벨 윤곽선 기법
                 ("sobel_soft_dark", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: true, contrast: 1.0, gamma: 0.6)),
                 ("sobel_soft_light", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: false, contrast: 1.0, gamma: 0.6)),
