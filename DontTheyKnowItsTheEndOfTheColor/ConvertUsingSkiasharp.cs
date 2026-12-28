@@ -621,7 +621,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
             SavePng(bmp, outPath);
         }
 
-        public static void SaveAsCrossHatchPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float lineGap = 7f, bool darkBg = false, double contrast = 1.2, double gamma = 1.0)
+        public static void SaveAsCrossHatchPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float lineGap = 8.5f, bool darkBg = true, double contrast = 1.1, double gamma = 1.0)
         {
             Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);
@@ -643,7 +643,7 @@ namespace DontTheyKnowItsTheEndOfTheColor
 
             //종이 스케치 느낌의 배경 /잉크톤
             SKColor bgColor = darkBg ? new SKColor(16, 16, 18) : new SKColor(250, 248, 243);
-            SKColor fgColor = darkBg ? new SKColor(238, 238, 238, 210) : new SKColor(20, 20, 22, 215);
+            SKColor fgColor = darkBg ? new SKColor(235, 235, 235, 190) : new SKColor(28, 28, 30, 185);
 
             using var bmp = new SKBitmap(outW, outH, SKColorType.Rgba8888, SKAlphaType.Opaque);
             using (var canvas = new SKCanvas(bmp))

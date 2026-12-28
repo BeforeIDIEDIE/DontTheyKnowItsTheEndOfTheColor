@@ -64,16 +64,15 @@ internal class EndOfColor
                 
                 //spiral - > dark가 light대비 선명하므로 디폴트
                 ("spiral", path => ConvertUsingSkiasharp.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 6.5f, contrast: 1.1, gamma: 0.92)),
+                 //하프토닝 -> 팝아트, 신문사진마냥
+                ("halftone_dark", path => ConvertUsingSkiasharp.SaveAsHalftonePng(grayStore, w, h, path, maxSize: 1200, dotSpacing: 10f, angleDeg: 45f, darkBg: true)),
                 
                 //사진 테두리에 선을 그어 해당 선의 빈도로 나타내는 방법 
                 ("string_light", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: false)),
                 ("string_dark", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: true)),
-                //하프토닝 -> 팝아트, 신문사진마냥
-                ("halftone_light", path => ConvertUsingSkiasharp.SaveAsHalftonePng(grayStore, w, h, path, maxSize: 1200, dotSpacing: 10f, angleDeg: 45f, darkBg: false)),
-                ("halftone_dark", path => ConvertUsingSkiasharp.SaveAsHalftonePng(grayStore, w, h, path, maxSize: 1200, dotSpacing: 10f, angleDeg: 45f, darkBg: true)),
+
                 
                 //크로스 해칭 - > 빗금으로 표현
-                ("hatch_light", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 4.5f, darkBg: false)),
                 ("hatch_dark", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 4.5f, darkBg: true)),
                 //소벨 윤곽선 기법
                 ("sobel_soft_dark", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: true, contrast: 1.0, gamma: 0.6)),
