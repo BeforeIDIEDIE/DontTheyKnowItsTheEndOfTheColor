@@ -556,6 +556,274 @@ namespace DontTheyKnowItsTheEndOfTheColor
 
             return pts;
         }
-    }
+        public static void SaveAsHalftonePng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float dotSpacing = 10f, float angleDeg = 45f, bool darkBg = false, double contrast = 1.25, double gamma = 1.0)
+        {
+            Validate(gray, w, h);
+            maxSize = Math.Max(128, maxSize);
+            dotSpacing = Math.Max(4f, dotSpacing);
 
+            float scale = (float)maxSize / Math.Max(w, h);
+            int outW = Math.Max(1, (int)Math.Round(w * scale));
+            int outH = Math.Max(1, (int)Math.Round(h * scale));
+
+            float cx = outW * 0.5f;
+            float cy = outH * 0.5f;
+            float maxR = dotSpacing * 0.7071f;//대각선절반까지 커져야 완전 단색채움
+            double rad = angleDeg * Math.PI / 180.0;
+            float cos = (float)Math.Cos(rad);
+            float sin = (float)Math.Sin(rad);
+
+            //회전격자가 출력 네모서리를 모두 덮는 범위 계산
+            float diag = MathF.Sqrt(cx * cx + cy * cy) + dotSpacing;
+            int maxIdx = (int)Math.Ceiling(diag / dotSpacing);
+            double sampleHalf = Math.Max(1.0, (dotSpacing * 0.45) / scale);
+
+            SKColor bgColor = darkBg ? new SKColor(15, 15, 15) : SKColors.White;
+            SKColor fgColor = darkBg ? new SKColor(242, 242, 242) : new SKColor(18, 18, 18);
+
+            using var bmp = new SKBitmap(outW, outH, SKColorType.Rgba8888, SKAlphaType.Opaque);
+            using (var canvas = new SKCanvas(bmp))
+            using (var dotPaint = new SKPaint { Color = fgColor, IsAntialias = true, Style = SKPaintStyle.Fill })
+            {
+                canvas.Clear(bgColor);
+
+                for (int gy = -maxIdx; gy <= maxIdx; gy++)
+                {
+                    float v = gy * dotSpacing;
+                    for (int gx = -maxIdx; gx <= maxIdx; gx++)
+                    {
+                        float u = gx * dotSpacing;
+                        float px = cx + u * cos - v * sin;
+                        float py = cy + u * sin + v * cos;
+
+                        if (px < -maxR || px > outW + maxR || py < -maxR || py > outH + maxR)
+                        {
+                            continue;
+                        }
+
+                        double sx = (double)px / outW * (w - 1);
+                        double sy = (double)py / outH * (h - 1);
+                        float norm = SampleAvg(gray, w, h, sx, sy, sampleHalf, sampleHalf);
+                        norm = AdjustTone(norm, contrast, gamma);
+
+                        //흰배경은 어두운곳,검은배경은 밝은곳의 점을 크게
+                        float intensity = darkBg ? norm : (1f - norm);
+                        float r = maxR * MathF.Pow(intensity, 0.8f);
+
+                        if (r > 0.3f)
+                        {
+                            canvas.DrawCircle(px, py, r, dotPaint);
+                        }
+                    }
+                }
+            }
+
+            SavePng(bmp, outPath);
+        }
+
+        public static void SaveAsCrossHatchPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float lineGap = 7f, bool darkBg = false, double contrast = 1.2, double gamma = 1.0)
+        {
+            Validate(gray, w, h);
+            maxSize = Math.Max(128, maxSize);
+            lineGap = Math.Max(3f, lineGap);
+
+            float scale = (float)maxSize / Math.Max(w, h);
+            int outW = Math.Max(1, (int)Math.Round(w * scale));
+            int outH = Math.Max(1, (int)Math.Round(h * scale));
+
+            //밝기 단계 별로겹칠 빗금레이어 (각도,임계값,간격오프셋비율,선굵기비율)
+            (float Angle, float Threshold, float Offset, float WidthMul)[] layers =
+            {
+                (45f, 0.18f, 0.0f, 0.16f),
+                (-45f, 0.36f, 0.0f, 0.18f),
+                (0f, 0.54f, 0.0f, 0.20f),
+                (90f, 0.72f, 0.0f, 0.22f),
+                (45f, 0.86f, 0.5f, 0.25f)
+            };
+
+            //종이 스케치 느낌의 배경 /잉크톤
+            SKColor bgColor = darkBg ? new SKColor(16, 16, 18) : new SKColor(250, 248, 243);
+            SKColor fgColor = darkBg ? new SKColor(238, 238, 238, 210) : new SKColor(20, 20, 22, 215);
+
+            using var bmp = new SKBitmap(outW, outH, SKColorType.Rgba8888, SKAlphaType.Opaque);
+            using (var canvas = new SKCanvas(bmp))
+            using (var paint = new SKPaint 
+            { 
+                Color = fgColor, 
+                IsAntialias = true, 
+                Style = SKPaintStyle.Stroke, 
+                StrokeCap = SKStrokeCap.Round, 
+                StrokeJoin = SKStrokeJoin.Round 
+            }
+            )
+            {
+                canvas.Clear(bgColor);
+
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    var layer = layers[i];
+                    paint.StrokeWidth = Math.Max(0.8f, lineGap * layer.WidthMul);
+                    DrawHatchLayer(canvas, paint, gray, w, h, outW, outH, scale, lineGap, layer.Angle, layer.Offset, layer.Threshold, darkBg, contrast, gamma);
+                }
+            }
+
+            SavePng(bmp, outPath);
+        }
+
+        private static void DrawHatchLayer(SKCanvas canvas, SKPaint paint, byte[] gray, int w, int h, int outW, int outH, float scale, float lineGap, float angleDeg, float offsetRatio, float threshold, bool darkBg, double contrast, double gamma)
+        {
+            float cx = outW * 0.5f;
+            float cy = outH * 0.5f;
+            float diag = MathF.Sqrt(cx * cx + cy * cy) + lineGap;
+            int maxIdx = (int)Math.Ceiling(diag / lineGap);
+
+            double rad = angleDeg * Math.PI / 180.0;
+            float cos = (float)Math.Cos(rad);
+            float sin = (float)Math.Sin(rad);
+
+            float step = Math.Max(2f, lineGap * 0.45f);
+            double sampleHalf = Math.Max(1.0, (lineGap * 0.4) / scale);
+
+            using var path = new SKPath();
+
+            for (int row = -maxIdx; row <= maxIdx; row++)
+            {
+                float v = (row + offsetRatio) * lineGap;
+                bool inStroke = false;
+
+                for (float u = -diag; u <= diag; u += step)
+                {
+                    float px = cx + u * cos - v * sin;
+                    float py = cy + u * sin + v * cos;
+
+                    if (px < -1f || px > outW + 1f || py < -1f || py > outH + 1f)
+                    {
+                        inStroke = false;
+                        continue;
+                    }
+
+                    double sx = Math.Clamp((double)px / outW * (w - 1), 0.0, w - 1);
+                    double sy = Math.Clamp((double)py / outH * (h - 1), 0.0, h - 1);
+                    float norm = SampleAvg(gray, w, h, sx, sy, sampleHalf, sampleHalf);
+                    norm = AdjustTone(norm, contrast, gamma);
+
+                    //흰 배경은 어두울수록, 검은배경은 밝을수록 빗금 추가
+                    float intensity = darkBg ? norm : (1f - norm);
+
+                    if (intensity >= threshold)
+                    {
+                        if (!inStroke)
+                        {
+                            path.MoveTo(px, py);
+                            inStroke = true;
+                        }
+                        else
+                        {
+                            path.LineTo(px, py);
+                        }
+                    }
+                    else
+                    {
+                        inStroke = false;
+                    }
+                }
+            }
+
+            canvas.DrawPath(path, paint);
+        }
+        public static void SaveAsSobelPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, bool blur = true, float threshold = 0.06f, float gain = 2.8f, bool darkBg = true, double contrast = 1.0, double gamma = 0.75)
+        {
+            Validate(gray, w, h);
+            maxSize = Math.Max(128, maxSize);
+            threshold = Math.Clamp(threshold, 0f, 0.99f);
+            gain = Math.Max(0.1f, gain);
+
+            //불필요한 업스케일은 피하고 큰이미지만 축소해 노이즈 완화
+            float scale = Math.Min(1f, (float)maxSize / Math.Max(w, h));
+            int outW = Math.Max(1, (int)Math.Round(w * scale));
+            int outH = Math.Max(1, (int)Math.Round(h * scale));
+
+            float[] buf = new float[outW * outH];
+            if (outW == w && outH == h)
+            {
+                for (int i = 0; i < buf.Length; i++)
+                {
+                    buf[i] = gray[i] / 255f;
+                }
+            }
+            else
+            {
+                double half = Math.Max(0.5, 0.5 / scale);
+                for (int y = 0; y < outH; y++)
+                {
+                    double sy = (y + 0.5) / scale - 0.5;
+                    int rOff = y * outW;
+                    for (int x = 0; x < outW; x++)
+                    {
+                        double sx = (x + 0.5) / scale - 0.5;
+                        buf[rOff + x] = SampleAvg(gray, w, h, sx, sy, half, half);
+                    }
+                }
+            }
+
+            //3x3가우시안블러 미세 노이즈 억제
+            if (blur && outW >= 3 && outH >= 3)
+            {
+                float[] smooth = new float[outW * outH];
+                for (int y = 0; y < outH; y++)
+                {
+                    int y0 = Math.Max(0, y - 1) * outW;
+                    int y1 = y * outW;
+                    int y2 = Math.Min(outH - 1, y + 1) * outW;
+
+                    for (int x = 0; x < outW; x++)
+                    {
+                        int x0 = Math.Max(0, x - 1);
+                        int x2 = Math.Min(outW - 1, x + 1);
+
+                        float sum = buf[y0 + x0] + buf[y0 + x] * 2f + buf[y0 + x2]
+                                  + buf[y1 + x0] * 2f + buf[y1 + x] * 4f + buf[y1 + x2] * 2f
+                                  + buf[y2 + x0] + buf[y2 + x] * 2f + buf[y2 + x2];
+                        smooth[y1 + x] = sum / 16f;
+                    }
+                }
+                buf = smooth;
+            }
+
+            //소벨3x3 그래디언트 크기계산
+            SKColor bgColor = darkBg ? SKColors.Black : SKColors.White;
+            SKColor[] pixels = new SKColor[outW * outH];
+            Array.Fill(pixels, bgColor);
+
+            for (int y = 1; y < outH - 1; y++)
+            {
+                int y0 = (y - 1) * outW;
+                int y1 = y * outW;
+                int y2 = (y + 1) * outW;
+
+                for (int x = 1; x < outW - 1; x++)
+                {
+                    float tl = buf[y0 + x - 1], tc = buf[y0 + x], tr = buf[y0 + x + 1];
+                    float ml = buf[y1 + x - 1], mr = buf[y1 + x + 1];
+                    float bl = buf[y2 + x - 1], bc = buf[y2 + x], br = buf[y2 + x + 1];
+
+                    float gx = -tl + tr - 2f * ml + 2f * mr - bl + br;
+                    float gy = -tl - 2f * tc - tr + bl + 2f * bc + br;
+
+                    float raw = Math.Min(1f, MathF.Sqrt(gx * gx + gy * gy) * 0.25f);
+                    float edge = raw <= threshold ? 0f : (raw - threshold) / (1f - threshold);
+                    edge = Math.Clamp(edge * gain, 0f, 1f);
+                    edge = AdjustTone(edge, contrast, gamma);
+
+                    byte v = (byte)Math.Round((darkBg ? edge : (1f - edge)) * 255f);
+                    pixels[y1 + x] = new SKColor(v, v, v);
+                }
+            }
+
+            using var bmp = new SKBitmap(outW, outH, SKColorType.Rgba8888, SKAlphaType.Opaque);
+            bmp.Pixels = pixels;
+            SavePng(bmp, outPath);
+        }
+    }
+    
 }
