@@ -77,6 +77,16 @@ internal class EndOfColor
                 //소벨 윤곽선 기법
                 ("sobel_soft_dark", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: true, contrast: 1.0, gamma: 0.6)),
                 ("sobel_soft_light", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: false, contrast: 1.0, gamma: 0.6)),
+
+                //힐베르트 기법
+                ("hilbert", path => ConvertUsingSkiasharp.SaveAsAdaptiveHilbertPng(grayStore, w, h, path, maxSize: 1200, minDepth: 4, maxDepth: 8)),
+
+                //쿼드트리기법 -> 사각/원 방법
+                ("quadtree", path => ConvertUsingSkiasharp.SaveAsQuadtreePng(grayStore, w, h, path, maxSize: 1200, maxCells: 4000, minCellSize: 6, asCircle: false)),
+                ("quadtree_circle", path => ConvertUsingSkiasharp.SaveAsQuadtreePng(grayStore, w, h, path, maxSize: 1200, maxCells: 3000, minCellSize: 8, asCircle: true)),
+                
+                //로우폴리
+                ("delaunay", path => ConvertUsingSkiasharp.SaveAsDelaunayPng(grayStore, w, h, path, maxSize: 1200, pointCount: 1800, wireframe: false)),
             };
 
             foreach (var job in imageJobs)
