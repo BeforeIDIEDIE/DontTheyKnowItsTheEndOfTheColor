@@ -1,4 +1,5 @@
 ﻿using DontTheyKnowItsTheEndOfTheColor;
+using DontTheyKnowItsTheEndOfTheColor.Renderers;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Compression;
@@ -54,39 +55,39 @@ internal class EndOfColor
             (string suffix, Action<string> save)[] imageJobs =
             {
                 //주사위 표현
-                ("dice_dark", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 32, darkDie: true, contrast: 2.2, gamma: 0.75)),
-                ("dice_light", path => ConvertUsingSkiasharp.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 32, darkDie: false, contrast: 2.2, gamma: 1.35)),
+                ("dice_dark", path => DiceRenderer.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 32, darkDie: true, contrast: 2.2, gamma: 0.75)),
+                ("dice_light", path => DiceRenderer.SaveAsDicePng(grayStore, w, h, path, targetCols: 80, dieSize: 32, darkDie: false, contrast: 2.2, gamma: 1.35)),
                 
                 //레트로 실사체 - > 디더링(제한된 색으로 중간 색조나 그라데이션을 표현하려고 의도적으로 점 패턴이나 오차를 섞는 기법)
-                ("dither_fs", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: false)),//잔차보정수행-플로이드스타인버그
-                ("dither_bayer", path => ConvertUsingSkiasharp.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: true)),//잔차보정 미수행 - 베이어
+                ("dither_fs", path => DitherRenderer.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: false)),//잔차보정수행-플로이드스타인버그
+                ("dither_bayer", path => DitherRenderer.SaveAsDitherPng(grayStore, w, h, path, targetCols: 320, pixelScale: 2, useBayer: true)),//잔차보정 미수행 - 베이어
                 
                 
                 //spiral - > dark가 light대비 선명하므로 디폴트
-                ("spiral", path => ConvertUsingSkiasharp.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 6.5f, contrast: 1.1, gamma: 0.92)),
+                ("spiral", path => SpiralRenderer.SaveAsSpiralPng(grayStore, w, h, path, maxSize: 1200, ringGap: 6.5f, contrast: 1.1, gamma: 0.92)),
                  //하프토닝 -> 팝아트, 신문사진마냥
-                ("halftone_dark", path => ConvertUsingSkiasharp.SaveAsHalftonePng(grayStore, w, h, path, maxSize: 1200, dotSpacing: 10f, angleDeg: 45f, darkBg: true)),
+                ("halftone_dark", path => HalftoneRenderer.SaveAsHalftonePng(grayStore, w, h, path, maxSize: 1200, dotSpacing: 10f, angleDeg: 45f, darkBg: true)),
                 
                 //사진 테두리에 선을 그어 해당 선의 빈도로 나타내는 방법 
-                ("string_light", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: false)),
-                ("string_dark", path => ConvertUsingSkiasharp.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: true)),
+                ("string_light", path => StringArtRenderer.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: false)),
+                ("string_dark", path => StringArtRenderer.SaveAsStringArtPng(grayStore, w, h, path, outSize: 1200, pinCount: 240, maxLines: 3000, darkBg: true)),
 
                 
                 //크로스 해칭 - > 빗금으로 표현
-                ("hatch_dark", path => ConvertUsingSkiasharp.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 4.5f, darkBg: true)),
+                ("hatch_dark", path => CrossHatchRenderer.SaveAsCrossHatchPng(grayStore, w, h, path, maxSize: 1200, lineGap: 4.5f, darkBg: true)),
                 //소벨 윤곽선 기법
-                ("sobel_soft_dark", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: true, contrast: 1.0, gamma: 0.6)),
-                ("sobel_soft_light", path => ConvertUsingSkiasharp.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: false, contrast: 1.0, gamma: 0.6)),
+                ("sobel_soft_dark", path => SobelRenderer.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: true, contrast: 1.0, gamma: 0.6)),
+                ("sobel_soft_light", path => SobelRenderer.SaveAsSobelPng(grayStore, w, h, path, maxSize: 1200, blur: true, threshold: 0.015f, gain: 4.5f, darkBg: false, contrast: 1.0, gamma: 0.6)),
 
                 //힐베르트 기법
-                ("hilbert", path => ConvertUsingSkiasharp.SaveAsAdaptiveHilbertPng(grayStore, w, h, path, maxSize: 1200, minDepth: 4, maxDepth: 8)),
+                ("hilbert", path => HilbertRenderer.SaveAsAdaptiveHilbertPng(grayStore, w, h, path, maxSize: 1200, minDepth: 4, maxDepth: 8)),
 
                 //쿼드트리기법 -> 사각/원 방법
-                ("quadtree", path => ConvertUsingSkiasharp.SaveAsQuadtreePng(grayStore, w, h, path, maxSize: 1200, maxCells: 4000, minCellSize: 6, asCircle: false)),
-                ("quadtree_circle", path => ConvertUsingSkiasharp.SaveAsQuadtreePng(grayStore, w, h, path, maxSize: 1200, maxCells: 3000, minCellSize: 8, asCircle: true)),
+                ("quadtree", path => QuadtreeRenderer.SaveAsQuadtreePng(grayStore, w, h, path, maxSize: 1200, maxCells: 4000, minCellSize: 6, asCircle: false)),
+                ("quadtree_circle", path => QuadtreeRenderer.SaveAsQuadtreePng(grayStore, w, h, path, maxSize: 1200, maxCells: 3000, minCellSize: 8, asCircle: true)),
                 
                 //로우폴리
-                ("delaunay", path => ConvertUsingSkiasharp.SaveAsDelaunayPng(grayStore, w, h, path, maxSize: 1200, pointCount: 1800, wireframe: false)),
+                ("delaunay", path => DelaunayRenderer.SaveAsDelaunayPng(grayStore, w, h, path, maxSize: 1200, pointCount: 1800, wireframe: false)),
             };
 
             foreach (var job in imageJobs)
