@@ -1,4 +1,4 @@
-<img width="798" height="1056" alt="image" src="https://github.com/user-attachments/assets/43c73745-46be-4c1e-beca-d51513119ac4" /><img width="800" height="1072" alt="image" src="https://github.com/user-attachments/assets/3a71adae-0e70-4d17-9c8f-4addc71670ef" />컬러 png, jpg를 
+컬러 png, jpg를 
 <br/>흑백 jpg, 한글, 영어, 유니코드, 유니코드 명암 아스키아트, 
 <br/>크로스 해칭, 델로나, 주사위, 디더링, 하프토닝, 힐베르트, 쿼드트리(선/원),소벨 윤곽법, 나선, 스트링 아트 로 나타내는 기능을 가진 c#프로젝트입니다.
 <br/>
