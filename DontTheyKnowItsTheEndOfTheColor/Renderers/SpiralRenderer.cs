@@ -5,10 +5,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class SpiralRenderer
     {
-        public static void SaveAsSpiralPng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, float ringGap = 10f, bool darkBg = true,
-            double contrast = 1.3, double gamma = 1.15)
+        public static void SaveAsSpiralPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float ringGap = 10f, bool darkBg = true, double contrast = 1.3, double gamma = 1.15)
         {
             GrayImage.Validate(gray, w, h);
 

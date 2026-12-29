@@ -8,10 +8,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
         private readonly record struct DPoint(double X, double Y);
         private readonly record struct DTri(int A, int B, int C, double Cx, double Cy, double R2);
 
-        public static void SaveAsDelaunayPng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, int pointCount = 1800, bool wireframe = false,
-            bool drawEdge = true, bool darkBg = true, double contrast = 1.15, double gamma = 1.0)
+        public static void SaveAsDelaunayPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, int pointCount = 1800, bool wireframe = false, bool drawEdge = true, bool darkBg = true, double contrast = 1.15, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);
@@ -166,10 +163,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
             return done;
         }
 
-        private static void Render(
-            string outPath, float[] buf, int outW, int outH,
-            List<DPoint> pts, int realPointCount, List<DTri> triangles,
-            bool wireframe, bool drawEdge, bool darkBg, double contrast, double gamma)
+        private static void Render(string outPath, float[] buf, int outW, int outH, List<DPoint> pts, int realPointCount, List<DTri> triangles, bool wireframe, bool drawEdge, bool darkBg, double contrast, double gamma)
         {
             float SampleBuf(double x, double y)
             {

@@ -5,11 +5,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class StringArtRenderer
     {
-        public static void SaveAsStringArtPng(
-            byte[] gray, int w, int h, string outPath,
-            int outSize = 1200, int workSize = 250, int pinCount = 320,
-            int maxLines = 3000, int minDist = 20, float lineWeight = 0.06f,
-            bool darkBg = false, double contrast = 1.3, double gamma = 1.0)
+        public static void SaveAsStringArtPng(byte[] gray, int w, int h, string outPath, int outSize = 1200, int workSize = 250, int pinCount = 320, int maxLines = 3000, int minDist = 20, float lineWeight = 0.06f, bool darkBg = false, double contrast = 1.3, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             outSize = Math.Max(256, outSize);

@@ -17,10 +17,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
             new(45f, 0.86f, 0.5f, 0.25f)
         };
 
-        public static void SaveAsCrossHatchPng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, float lineGap = 8.5f, bool darkBg = true,
-            double contrast = 1.1, double gamma = 1.0)
+        public static void SaveAsCrossHatchPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float lineGap = 8.5f, bool darkBg = true, double contrast = 1.1, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);
@@ -52,10 +49,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
             });
         }
 
-        private static void DrawHatchLayer(
-            SKCanvas canvas, SKPaint paint, byte[] gray, int w, int h,
-            int outW, int outH, float scale, float lineGap, HatchLayer layer,
-            bool darkBg, double contrast, double gamma)
+        private static void DrawHatchLayer(SKCanvas canvas, SKPaint paint, byte[] gray, int w, int h, int outW, int outH, float scale, float lineGap, HatchLayer layer, bool darkBg, double contrast, double gamma)
         {
             float cx = outW * 0.5f;
             float cy = outH * 0.5f;

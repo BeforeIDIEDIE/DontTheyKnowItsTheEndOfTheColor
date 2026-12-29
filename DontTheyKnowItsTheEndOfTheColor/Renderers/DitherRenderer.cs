@@ -5,10 +5,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class DitherRenderer
     {
-        public static void SaveAsDitherPng(
-            byte[] gray, int w, int h, string outPath,
-            int targetCols = 320, int pixelScale = 2, bool useBayer = false,
-            double contrast = 1.15, double gamma = 1.0)
+        public static void SaveAsDitherPng(byte[] gray, int w, int h, string outPath, int targetCols = 320, int pixelScale = 2, bool useBayer = false, double contrast = 1.15, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             pixelScale = Math.Max(1, pixelScale);

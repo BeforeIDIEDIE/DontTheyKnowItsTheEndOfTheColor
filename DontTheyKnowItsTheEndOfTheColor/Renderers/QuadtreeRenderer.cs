@@ -7,11 +7,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
     {
         private readonly record struct QuadNode(int X, int Y, int W, int H, float Mean, float Std);
 
-        public static void SaveAsQuadtreePng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, int maxCells = 4000, int minCellSize = 6,
-            float minStd = 0.025f, bool asCircle = false, bool drawBorder = true,
-            bool darkBg = true, double contrast = 1.15, double gamma = 1.0)
+        public static void SaveAsQuadtreePng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, int maxCells = 4000, int minCellSize = 6, float minStd = 0.025f, bool asCircle = false, bool drawBorder = true, bool darkBg = true, double contrast = 1.15, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);

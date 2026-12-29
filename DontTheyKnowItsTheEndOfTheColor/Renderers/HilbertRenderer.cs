@@ -5,21 +5,9 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class HilbertRenderer
     {
-        private readonly record struct HilbertContext(
-            IntegralImage Stats,
-            int OutW,
-            int OutH,
-            int MinDepth,
-            int MaxDepth,
-            float StdThreshold,
-            bool DarkBg,
-            List<(float X, float Y, float Intensity)> Points);
+        private readonly record struct HilbertContext(IntegralImage Stats, int OutW, int OutH, int MinDepth, int MaxDepth, float StdThreshold, bool DarkBg, List<(float X, float Y, float Intensity)> Points);
 
-        public static void SaveAsAdaptiveHilbertPng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, int minDepth = 4, int maxDepth = 7,
-            float stdThreshold = 0.075f, float strokeWidth = 1.6f,
-            bool darkBg = true, double contrast = 1.15, double gamma = 0.95)
+        public static void SaveAsAdaptiveHilbertPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, int minDepth = 4, int maxDepth = 7, float stdThreshold = 0.075f, float strokeWidth = 1.6f, bool darkBg = true, double contrast = 1.15, double gamma = 0.95)
         {
             GrayImage.Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);

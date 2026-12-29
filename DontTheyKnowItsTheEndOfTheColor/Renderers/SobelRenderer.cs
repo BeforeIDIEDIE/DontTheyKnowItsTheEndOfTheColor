@@ -5,10 +5,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class SobelRenderer
     {
-        public static void SaveAsSobelPng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, bool blur = true, float threshold = 0.06f, float gain = 2.8f,
-            bool darkBg = true, double contrast = 1.0, double gamma = 0.75)
+        public static void SaveAsSobelPng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, bool blur = true, float threshold = 0.06f, float gain = 2.8f, bool darkBg = true, double contrast = 1.0, double gamma = 0.75)
         {
             GrayImage.Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);

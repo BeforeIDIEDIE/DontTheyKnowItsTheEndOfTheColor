@@ -5,10 +5,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class HalftoneRenderer
     {
-        public static void SaveAsHalftonePng(
-            byte[] gray, int w, int h, string outPath,
-            int maxSize = 1200, float dotSpacing = 10f, float angleDeg = 45f,
-            bool darkBg = false, double contrast = 1.25, double gamma = 1.0)
+        public static void SaveAsHalftonePng(byte[] gray, int w, int h, string outPath, int maxSize = 1200, float dotSpacing = 10f, float angleDeg = 45f, bool darkBg = false, double contrast = 1.25, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             maxSize = Math.Max(128, maxSize);

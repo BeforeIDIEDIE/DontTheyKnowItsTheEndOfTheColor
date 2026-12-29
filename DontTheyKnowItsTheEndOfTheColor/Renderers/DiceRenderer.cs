@@ -5,10 +5,7 @@ namespace DontTheyKnowItsTheEndOfTheColor.Renderers
 {
     internal static class DiceRenderer
     {
-        public static void SaveAsDicePng(
-            byte[] gray, int w, int h, string outPath,
-            int targetCols = 80, int dieSize = 24, bool darkDie = true,
-            bool useDither = true, double contrast = 1.65, double gamma = 1.0)
+        public static void SaveAsDicePng(byte[] gray, int w, int h, string outPath, int targetCols = 80, int dieSize = 24, bool darkDie = true, bool useDither = true, double contrast = 1.65, double gamma = 1.0)
         {
             GrayImage.Validate(gray, w, h);
             dieSize = Math.Max(4, dieSize); // 너무 작은 타일 크기 방지
